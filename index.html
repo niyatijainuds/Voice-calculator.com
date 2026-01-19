@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Voice Calculator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* 🌈 Colorful animated background */
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:Arial, sans-serif;
+  background: linear-gradient(270deg,#ff512f,#dd2476,#24c6dc,#514a9d);
+  background-size: 800% 800%;
+  animation: bg 15s ease infinite;
+}
+@keyframes bg{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+.card{
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(12px);
+  border-radius:20px;
+  padding:25px;
+  width:90%;
+  max-width:350px;
+  text-align:center;
+  color:#fff;
+  box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+
+h2{margin-top:0}
+
+button{
+  border:none;
+  padding:15px 25px;
+  border-radius:50px;
+  font-size:18px;
+  cursor:pointer;
+  background:#00ffcc;
+  color:#000;
+  font-weight:bold;
+  box-shadow:0 0 20px #00ffcc;
+  animation:pulse 1.5s infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 10px #00ffcc}
+  50%{box-shadow:0 0 30px #00ffcc}
+  100%{box-shadow:0 0 10px #00ffcc}
+}
+
+#heard, #result{
+  margin-top:15px;
+  font-size:16px;
+  word-wrap:break-word;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>🎤 Voice Calculator</h2>
+  <p>Speak in Hindi or English</p>
+
+  <button onclick="startListening()">🎙 Speak</button>
+
+  <div id="heard"></div>
+  <div id="result"></div>
+</div>
+
+<script>
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const recognition = new SpeechRecognition();
+recognition.lang = "en-IN";
+recognition.interimResults = false;
+
+function speak(text){
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.lang = "en-IN";
+  speechSynthesis.speak(msg);
+}
+
+function cleanExpression(text){
+  return text
+    .toLowerCase()
+    .replace(/plus|जोड़/g, "+")
+    .replace(/minus|ghata|घटा/g, "-")
+    .replace(/multiply|into|guna|गुना/g, "*")
+    .replace(/divide|by|bhag|भाग/g, "/")
+    .replace(/percentage|percent|प्रतिशत/g, "/100")
+    .replace(/power|ki power/g, "**")
+    .replace(/square root|root|वर्गमूल/g, "Math.sqrt")
+    .replace(/equals|is equal to|बराबर/g, "")
+    .replace(/[^0-9\+\-\*\/\.\(\)\sMathsqrt]/g, "");
+}
+
+function startListening(){
+  document.getElementById("heard").innerText = "🎧 Listening...";
+  recognition.start();
+}
+
+recognition.onresult = function(event){
+  const speech = event.results[0][0].transcript;
+  document.getElementById("heard").innerText = "You said: " + speech;
+
+  try{
+    const exp = cleanExpression(speech);
+    const answer = eval(exp);
+
+    document.getElementById("result").innerText = "Answer: " + answer;
+    speak("The answer is " + answer);
+  }catch(e){
+    document.getElementById("result").innerText = "❌ Cannot calculate";
+    speak("Sorry, I cannot calculate this");
+  }
+};
+</script>
+
+</body>
+</html>
